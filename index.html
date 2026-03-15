@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loops of Love</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --cream: #FBF6EE; --warm: #F5ECD8; --dusty-rose: #D4897A; --rose-dark: #A05C4E;
+    --sage: #8A9E7E; --sage-light: #C5D5BC; --brown: #5C3D2E; --brown-light: #8B6357;
+    --text: #3A2A22; --text-muted: #7A5A4A;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Lora', Georgia, serif; background: var(--cream); color: var(--text); overflow-x: hidden; }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 3rem; background: rgba(251,246,238,0.92);
+    backdrop-filter: blur(8px); border-bottom: 1px solid rgba(212,137,122,0.2);
+  }
+  .nav-logo { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 600; color: var(--rose-dark); letter-spacing: 0.02em; }
+  .nav-logo span { color: var(--sage); }
+  nav ul { list-style: none; display: flex; gap: 2.5rem; }
+  nav a { text-decoration: none; font-family: 'Lora', serif; font-size: 0.9rem; color: var(--text-muted); letter-spacing: 0.05em; transition: color 0.2s; }
+  nav a:hover { color: var(--rose-dark); }
+
+  .hero {
+    min-height: 100vh; display: flex; align-items: center;
+    padding: 8rem 3rem 4rem; position: relative; background: var(--cream); overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; top: -80px; right: -80px; width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(212,137,122,0.15) 0%, transparent 70%); border-radius: 50%;
+  }
+  .hero::after {
+    content: ''; position: absolute; bottom: -60px; left: -60px; width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(138,158,126,0.18) 0%, transparent 70%); border-radius: 50%;
+  }
+  .hero-content { max-width: 620px; position: relative; z-index: 2; }
+  .hero-eyebrow { font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--sage); margin-bottom: 1.2rem; font-style: italic; }
+  .hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(3rem, 6vw, 5.5rem); line-height: 1.05; color: var(--brown); margin-bottom: 1.5rem; }
+  .hero h1 em { color: var(--dusty-rose); font-style: italic; }
+  .hero-desc { font-size: 1.1rem; line-height: 1.8; color: var(--text-muted); max-width: 480px; margin-bottom: 2.5rem; }
+  .hero-buttons { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn-primary { display: inline-block; padding: 0.9rem 2rem; background: var(--dusty-rose); color: #fff; border-radius: 50px; text-decoration: none; font-family: 'Lora', serif; font-size: 0.95rem; transition: background 0.2s, transform 0.15s; }
+  .btn-primary:hover { background: var(--rose-dark); transform: translateY(-1px); }
+  .btn-outline { display: inline-block; padding: 0.9rem 2rem; border: 1.5px solid var(--sage); color: var(--sage); border-radius: 50px; text-decoration: none; font-family: 'Lora', serif; font-size: 0.95rem; transition: all 0.2s; }
+  .btn-outline:hover { background: var(--sage); color: #fff; }
+  .hero-illustration { position: absolute; right: 6%; top: 50%; transform: translateY(-50%); opacity: 0.9; }
+
+  section { padding: 6rem 3rem; }
+  .section-label { font-size: 0.75rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--sage); margin-bottom: 0.75rem; font-style: italic; }
+  .section-title { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4vw, 3rem); color: var(--brown); margin-bottom: 1.2rem; line-height: 1.2; }
+
+  .about { background: var(--warm); display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+  .about-text p { line-height: 1.9; color: var(--text-muted); margin-bottom: 1rem; font-size: 1.05rem; }
+  .about-visual { display: flex; flex-direction: column; gap: 1.5rem; align-items: flex-start; }
+  .stat-pill { background: var(--cream); border: 1px solid rgba(212,137,122,0.25); border-radius: 50px; padding: 1rem 1.8rem; display: flex; flex-direction: column; align-items: center; min-width: 160px; text-align: center; }
+  .stat-number { font-family: 'Playfair Display', serif; font-size: 2.2rem; color: var(--dusty-rose); line-height: 1; }
+  .stat-label { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.3rem; letter-spacing: 0.05em; }
+
+  .products { background: var(--cream); text-align: center; }
+  .products .section-desc { color: var(--text-muted); max-width: 480px; margin: 0 auto 3.5rem; line-height: 1.8; }
+  .product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 2rem; max-width: 1100px; margin: 0 auto; }
+  .product-card { background: var(--warm); border-radius: 20px; padding: 2.5rem 2rem; text-align: left; border: 1px solid rgba(212,137,122,0.15); transition: transform 0.2s, box-shadow 0.2s; }
+  .product-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(160,92,78,0.1); }
+  .card-icon { width: 52px; height: 52px; border-radius: 14px; margin-bottom: 1.2rem; display: flex; align-items: center; justify-content: center; }
+  .card-icon.rose { background: rgba(212,137,122,0.18); }
+  .card-icon.sage { background: rgba(138,158,126,0.18); }
+  .card-icon.warm { background: rgba(196,160,110,0.2); }
+  .card-title { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--brown); margin-bottom: 0.6rem; }
+  .card-desc { font-size: 0.92rem; color: var(--text-muted); line-height: 1.75; }
+
+  .gallery { background: var(--warm); text-align: center; }
+  .gallery-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; max-width: 1000px; margin: 3rem auto 0; }
+  .gallery-item { border-radius: 16px; overflow: hidden; aspect-ratio: 1; position: relative; }
+  .gallery-swatch { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+  .gallery-item:nth-child(1) { grid-row: span 2; aspect-ratio: auto; }
+  .swatch-label { font-family: 'Playfair Display', serif; font-style: italic; color: rgba(255,255,255,0.85); font-size: 1rem; text-align: center; padding: 0 1rem; line-height: 1.4; }
+
+  .charity { background: var(--brown); color: #fff; position: relative; overflow: hidden; }
+  .charity::before { content: ''; position: absolute; top: -100px; right: -100px; width: 400px; height: 400px; background: radial-gradient(circle, rgba(212,137,122,0.25) 0%, transparent 70%); border-radius: 50%; pointer-events: none; }
+  .charity-inner { max-width: 800px; position: relative; z-index: 1; }
+  .charity .section-label { color: var(--sage-light); }
+  .charity .section-title { color: #fff; }
+  .charity p { font-size: 1.05rem; line-height: 1.9; color: rgba(255,255,255,0.75); margin-bottom: 1rem; max-width: 640px; }
+  .charity-highlight { display: inline-block; margin-top: 1.5rem; padding: 1rem 2rem; background: rgba(212,137,122,0.25); border: 1px solid rgba(212,137,122,0.4); border-radius: 12px; font-family: 'Playfair Display', serif; font-size: 1.15rem; font-style: italic; color: rgba(255,255,255,0.9); }
+
+  .order { background: var(--cream); display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; }
+  .order-form { display: flex; flex-direction: column; gap: 1rem; }
+  .form-group label { display: block; font-size: 0.82rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.4rem; }
+  .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 0.85rem 1.1rem; background: var(--warm); border: 1px solid rgba(212,137,122,0.25); border-radius: 10px; font-family: 'Lora', serif; font-size: 0.95rem; color: var(--text); outline: none; transition: border-color 0.2s; }
+  .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--dusty-rose); }
+  .form-group textarea { min-height: 120px; resize: vertical; }
+  .form-submit { margin-top: 0.5rem; padding: 1rem 2.5rem; background: var(--dusty-rose); color: #fff; border: none; border-radius: 50px; font-family: 'Lora', serif; font-size: 1rem; cursor: pointer; transition: background 0.2s; align-self: flex-start; }
+  .form-submit:hover { background: var(--rose-dark); }
+  .order-info p { color: var(--text-muted); line-height: 1.9; margin-bottom: 1rem; font-size: 1.02rem; }
+  .process-steps { margin-top: 2rem; display: flex; flex-direction: column; gap: 1.2rem; }
+  .step { display: flex; gap: 1rem; align-items: flex-start; }
+  .step-num { width: 32px; height: 32px; border-radius: 50%; background: var(--dusty-rose); color: #fff; display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-size: 0.9rem; flex-shrink: 0; margin-top: 2px; }
+  .step-text { font-size: 0.95rem; line-height: 1.6; color: var(--text-muted); }
+  .step-text strong { color: var(--brown); display: block; margin-bottom: 0.2rem; font-weight: 500; }
+
+  footer { background: var(--brown); color: rgba(255,255,255,0.7); padding: 3rem; text-align: center; }
+  .footer-logo { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: #fff; margin-bottom: 0.5rem; }
+  footer p { font-size: 0.9rem; line-height: 1.8; margin-top: 0.4rem; }
+  footer a { color: var(--sage-light); text-decoration: none; }
+  .footer-divider { margin: 1.5rem auto; width: 60px; height: 1px; background: rgba(255,255,255,0.2); }
+  .footer-tagline { font-style: italic; font-family: 'Playfair Display', serif; font-size: 1rem; color: rgba(255,255,255,0.5); }
+
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; } nav ul { gap: 1.5rem; }
+    .hero { padding: 7rem 1.5rem 3rem; } .hero-illustration { display: none; }
+    .about, .order { grid-template-columns: 1fr; gap: 2.5rem; }
+    section { padding: 4rem 1.5rem; }
+    .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+    .gallery-item:nth-child(1) { grid-row: span 1; aspect-ratio: 1; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Loops <span>of Love</span></div>
+  <ul>
+    <li><a href="#about">About</a></li>
+    <li><a href="#shop">Creations</a></li>
+    <li><a href="#charity">Charity</a></li>
+    <li><a href="#order">Order</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="hero-content">
+    <p class="hero-eyebrow">Handcrafted with heart &amp; soul</p>
+    <h1>Crochet made <em>with love,</em> for you</h1>
+    <p class="hero-desc">Each piece is patiently handcrafted to order — woven with care, warmth, and a whole lot of love. From cosy blankets to heartfelt gifts, every loop tells a story.</p>
+    <div class="hero-buttons">
+      <a href="#order" class="btn-primary">Place an Order</a>
+      <a href="#charity" class="btn-outline">Our Charity Work</a>
+    </div>
+  </div>
+  <div class="hero-illustration">
+    <svg width="340" height="340" viewBox="0 0 340 340" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="170" cy="175" r="130" fill="#D4897A" opacity="0.12"/>
+      <circle cx="170" cy="175" r="105" fill="#D4897A" opacity="0.18"/>
+      <circle cx="170" cy="175" r="82" fill="#D4897A" opacity="0.3"/>
+      <ellipse cx="170" cy="175" rx="82" ry="40" fill="none" stroke="#D4897A" stroke-width="2.5" opacity="0.55" transform="rotate(-30,170,175)"/>
+      <ellipse cx="170" cy="175" rx="82" ry="40" fill="none" stroke="#D4897A" stroke-width="2.5" opacity="0.55" transform="rotate(30,170,175)"/>
+      <ellipse cx="170" cy="175" rx="82" ry="40" fill="none" stroke="#D4897A" stroke-width="2.5" opacity="0.55" transform="rotate(80,170,175)"/>
+      <ellipse cx="170" cy="175" rx="82" ry="20" fill="none" stroke="#C4A06E" stroke-width="2" opacity="0.4" transform="rotate(10,170,175)"/>
+      <ellipse cx="170" cy="175" rx="82" ry="20" fill="none" stroke="#C4A06E" stroke-width="2" opacity="0.4" transform="rotate(60,170,175)"/>
+      <ellipse cx="170" cy="175" rx="82" ry="20" fill="none" stroke="#8A9E7E" stroke-width="2" opacity="0.45" transform="rotate(-60,170,175)"/>
+      <path d="M252 135 Q290 100 310 80 Q320 60 305 55" fill="none" stroke="#D4897A" stroke-width="3.5" stroke-linecap="round" opacity="0.7"/>
+      <circle cx="82" cy="88" r="26" fill="#8A9E7E" opacity="0.22"/>
+      <circle cx="82" cy="88" r="18" fill="#8A9E7E" opacity="0.3"/>
+      <ellipse cx="82" cy="88" rx="18" ry="9" fill="none" stroke="#8A9E7E" stroke-width="1.5" opacity="0.6" transform="rotate(30,82,88)"/>
+      <ellipse cx="82" cy="88" rx="18" ry="9" fill="none" stroke="#8A9E7E" stroke-width="1.5" opacity="0.6" transform="rotate(-30,82,88)"/>
+      <circle cx="288" cy="248" r="20" fill="#C4A06E" opacity="0.2"/>
+      <circle cx="288" cy="248" r="14" fill="#C4A06E" opacity="0.28"/>
+      <ellipse cx="288" cy="248" rx="14" ry="7" fill="none" stroke="#C4A06E" stroke-width="1.5" opacity="0.55" transform="rotate(45,288,248)"/>
+    </svg>
+  </div>
+</section>
+
+<section class="about" id="about">
+  <div class="about-text">
+    <p class="section-label">The story behind the loops</p>
+    <h2 class="section-title">Made by hand, from the heart</h2>
+    <p>Loops of Love was born from a simple belief — that something made by hand carries an energy no machine ever could. Every stitch is an act of intention, every colour a carefully chosen gift.</p>
+    <p>Whether you're ordering a bespoke piece for someone you love, or supporting one of our charity drives, you're becoming part of something warm and meaningful.</p>
+    <p>Based right here in our community, we take orders for blankets, scarves, baby sets, home décor, and so much more — each one uniquely crafted for you.</p>
+  </div>
+  <div class="about-visual">
+    <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+      <div class="stat-pill"><span class="stat-number">100%</span><span class="stat-label">Handmade</span></div>
+      <div class="stat-pill"><span class="stat-number" style="color:#8A9E7E;">Bespoke</span><span class="stat-label">Every order</span></div>
+    </div>
+    <div class="stat-pill"><span class="stat-number" style="font-size:1.5rem; color:#C4A06E;">With love</span><span class="stat-label">Always &amp; in every stitch</span></div>
+    <div style="padding:1.5rem; background:var(--cream); border-radius:16px; border:1px solid rgba(212,137,122,0.2); max-width:280px;">
+      <p style="font-family:'Playfair Display',serif; font-style:italic; color:var(--brown); line-height:1.7; font-size:1.05rem;">"Crochet is my love language — and every piece I make carries a little piece of my heart."</p>
+    </div>
+  </div>
+</section>
+
+<section class="products" id="shop">
+  <p class="section-label">What we make</p>
+  <h2 class="section-title">Our Creations</h2>
+  <p class="section-desc">Every item is made to order — so you choose the colours, the size, and the love that goes into it.</p>
+  <div class="product-grid">
+    <div class="product-card">
+      <div class="card-icon rose"><svg width="26" height="26" viewBox="0 0 26 26" fill="none"><rect x="3" y="6" width="20" height="14" rx="3" stroke="#D4897A" stroke-width="1.8"/><path d="M7 10 Q10 14 13 10 Q16 6 19 10" stroke="#D4897A" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div>
+      <h3 class="card-title">Blankets &amp; Throws</h3>
+      <p class="card-desc">Chunky, soft, and endlessly warm. Perfect as a gift or as your own cosy companion through every season.</p>
+    </div>
+    <div class="product-card">
+      <div class="card-icon sage"><svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M13 4 L15.5 9.5 L22 10.3 L17.5 14.7 L18.6 21 L13 18 L7.4 21 L8.5 14.7 L4 10.3 L10.5 9.5 Z" stroke="#8A9E7E" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg></div>
+      <h3 class="card-title">Baby Sets</h3>
+      <p class="card-desc">Delicate booties, hats, and blankets for the newest and most precious arrivals. Makes a beautiful baby shower gift.</p>
+    </div>
+    <div class="product-card">
+      <div class="card-icon warm"><svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M5 10 Q5 5 13 5 Q21 5 21 10 L19 21 H7 Z" stroke="#C4A06E" stroke-width="1.8" fill="none"/><path d="M10 14 Q13 17 16 14" stroke="#C4A06E" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div>
+      <h3 class="card-title">Scarves &amp; Accessories</h3>
+      <p class="card-desc">From infinity scarves to beanies and market bags — wearable pieces crafted in the colours you love most.</p>
+    </div>
+    <div class="product-card">
+      <div class="card-icon rose"><svg width="26" height="26" viewBox="0 0 26 26" fill="none"><circle cx="13" cy="11" r="6" stroke="#D4897A" stroke-width="1.8"/><path d="M10 19 Q13 23 16 19" stroke="#D4897A" stroke-width="1.5" fill="none" stroke-linecap="round"/><circle cx="13" cy="11" r="2" fill="#D4897A" opacity="0.4"/></svg></div>
+      <h3 class="card-title">Home Décor</h3>
+      <p class="card-desc">Pot plant holders, cushion covers, wall hangings, and more — add texture and warmth to any living space.</p>
+    </div>
+    <div class="product-card">
+      <div class="card-icon sage"><svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M7 8 Q13 4 19 8 L19 20 Q13 24 7 20 Z" stroke="#8A9E7E" stroke-width="1.8" fill="none"/><circle cx="13" cy="13" r="3" stroke="#8A9E7E" stroke-width="1.5"/></svg></div>
+      <h3 class="card-title">Custom Gifts</h3>
+      <p class="card-desc">Have something specific in mind? Reach out and we'll bring your vision to life — birthdays, weddings, any occasion.</p>
+    </div>
+  </div>
+</section>
+
+<section class="gallery">
+  <p class="section-label">A peek at our work</p>
+  <h2 class="section-title">Made with every colour of warmth</h2>
+  <div class="gallery-grid">
+    <div class="gallery-item" style="grid-row: span 2; aspect-ratio: auto;">
+      <div class="gallery-swatch" style="height:100%; min-height:280px; background:#D4897A; flex-direction:column; gap:0.5rem;">
+        <span class="swatch-label">Chunky blankets &amp; throws</span>
+      </div>
+    </div>
+    <div class="gallery-item"><div class="gallery-swatch" style="background:#8A9E7E;"><span class="swatch-label">Baby sets</span></div></div>
+    <div class="gallery-item"><div class="gallery-swatch" style="background:#C4A06E;"><span class="swatch-label">Scarves</span></div></div>
+    <div class="gallery-item"><div class="gallery-swatch" style="background:#7A8E9E;"><span class="swatch-label">Home décor</span></div></div>
+    <div class="gallery-item" style="aspect-ratio:2/1;"><div class="gallery-swatch" style="background:#A05C4E;"><span class="swatch-label">Custom orders &amp; gifts</span></div></div>
+  </div>
+  <p style="margin-top:1.5rem; color:var(--text-muted); font-style:italic; font-size:0.9rem;">Add your photos to this section — your work speaks for itself!</p>
+</section>
+
+<section class="charity" id="charity">
+  <div class="charity-inner">
+    <p class="section-label">Giving back</p>
+    <h2 class="section-title">Crochet for a cause</h2>
+    <p>Loops of Love has always been about more than beautiful things. A portion of every order goes toward supporting people in need — and we also donate handmade pieces directly to community charities.</p>
+    <p>From warm blankets for shelters, to baby sets for mothers in need, to knitted goods for the elderly — we believe that a handmade gift can remind someone that they are seen, cared for, and loved.</p>
+    <p>If you're part of an organisation or charity that could use our donations, we'd love to hear from you.</p>
+    <div class="charity-highlight">"Every loop, a little act of love."</div>
+  </div>
+</section>
+
+<section class="order" id="order">
+  <div class="order-info">
+    <p class="section-label">Place a request</p>
+    <h2 class="section-title">Order something beautiful</h2>
+    <p>All pieces are made to order — which means every single one is crafted especially for you. Share your vision and we'll bring it to life, one loop at a time.</p>
+    <div class="process-steps">
+      <div class="step"><div class="step-num">1</div><div class="step-text"><strong>Tell us what you need</strong>Fill in the form with your item, preferred colours, and any special details.</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text"><strong>We get in touch</strong>We'll confirm the details, timeline, and pricing with you directly.</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text"><strong>Your piece is crafted</strong>We lovingly make your item by hand and deliver it to you.</div></div>
+    </div>
+  </div>
+  <div>
+    <div class="order-form">
+      <div class="form-group"><label>Your Name</label><input type="text" placeholder="What should we call you?"></div>
+      <div class="form-group"><label>Contact (phone or email)</label><input type="text" placeholder="Best way to reach you"></div>
+      <div class="form-group">
+        <label>Item Type</label>
+        <select>
+          <option value="">— Select —</option>
+          <option>Blanket / Throw</option>
+          <option>Baby Set</option>
+          <option>Scarf / Beanie</option>
+          <option>Home Décor</option>
+          <option>Custom / Gift</option>
+          <option>Charity Donation Request</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Colours &amp; Details</label><textarea placeholder="Describe your ideal piece — colours, size, who it's for, any special details..."></textarea></div>
+      <button class="form-submit">Send My Request</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">Loops of Love</div>
+  <div class="footer-divider"></div>
+  <p>Handcrafted crochet made to order &amp; for charity.</p>
+  <p style="margin-top:0.4rem;">Get in touch: <a href="mailto:hello@loopsoflove.com">hello@loopsoflove.com</a></p>
+  <p class="footer-tagline" style="margin-top:1.5rem;">Every loop, a little act of love.</p>
+</footer>
+
+</body>
+</html>
